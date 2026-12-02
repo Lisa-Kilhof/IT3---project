@@ -62,24 +62,17 @@ app.post("/api/symptomregistreringer", async (req, res) => {
 
         const {
             patient_id,
-            beskrivelse,
-            smerteniveau,
-            dato,
-            smertelokation,
-            starttid
+            smerteniveau
         } = data;
 
-        // Kontroller obligatoriske felter
+        // Kontroller de teknisk nødvendige felter
         if (
             !patient_id ||
-            !beskrivelse?.trim() ||
             smerteniveau === undefined ||
-            !dato ||
-            !smertelokation?.trim() ||
-            !starttid
+            smerteniveau === null
         ) {
             return res.status(400).json({
-                error: "Obligatoriske felter mangler"
+                error: "Patient eller smerteniveau mangler"
             });
         }
 
@@ -102,10 +95,17 @@ app.post("/api/symptomregistreringer", async (req, res) => {
 
         const nyRegistrering = await opretSymptomregistrering({
             ...data,
+            
+            beskrivelse: data.beskrivelse?.trim() || null,
+            dato: data.dato || null,
+            smertelokation: data.smertelokation?.trim() || null,
+            starttid: data.starttid || null,
+            smertetype: data.smertetype || null,
             patient_id: patientId,
             smerteniveau: niveau,
             smertetype: data.smertetype ??
-                (data.smertetyper || []).join(", "),
+                
+            (data.smertetyper || []).join(", "),
             smertetyper: data.smertetyper || [],
             igangvaerende,
            slutdato: igangvaerende ? null : data.slutdato || null,
