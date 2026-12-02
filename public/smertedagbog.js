@@ -67,25 +67,27 @@ async function gemSmerteLog(event, gemAlligevel = false) {
     // Forhindrer formularen i at genindlæse siden.
     if (event) event.preventDefault();
 
-    // Henter ID'et på den patient, der er logget ind.
-    const patientID = sessionStorage.getItem("patientID");
+   // Kontrollerer, at brugeren er logget ind som patient via Express-sessionen.
+try {
+    const response = await fetch("/api/me");
 
-    // Finder området til fejlbeskeder i formularen.
-    const fejl = document.getElementById("smerteFejl");
-
-    // Kontrollerer, at brugeren er logget ind som en gyldig patient.
-    if (
-        sessionStorage.getItem("rolle") !== "patient" ||
-        !["01", "02"].includes(patientID)
-    ) {
-
-        // Sender brugeren tilbage til forsiden, hvis kontrollen fejler.
-        window.location.href = "index.html";
+    if (!response.ok) {
+        window.location.href = "login.html?rolle=patient";
         return;
     }
 
-    // Fjerner en tidligere fejlbesked.
-    if (fejl) fejl.textContent = "";
+    const data = await response.json();
+
+    if (data.bruger?.rolle !== "patient") {
+        window.location.href = "login.html?rolle=patient";
+        return;
+    }
+} catch (error) {
+    window.location.href = "login.html?rolle=patient";
+    return;
+}
+
+    
 
     // Henter alle valgte smertetyper fra formularen.
     const smertetyper = Array.from(
@@ -131,118 +133,7 @@ async function gemSmerteLog(event, gemAlligevel = false) {
         // Gemmer tidspunktet, hvor registreringen blev oprettet.
         oprettet: new Date().toISOString()
     };
-
-    // Samler alle manglende oplysninger.
-    const mangler = [];
-
-    if (!registrering.beskrivelse) {
-        mangler.push("Beskrivelse af smerterne");
-    }
-
-    if (smertetyper.length === 0) {
-        mangler.push("Beskrivelse af smertetypen");
-    }
-
-    if (document.getElementById("otherPainType").checked && !andet) {
-        mangler.push("Uddybning af smertetypen under 'Andet'");
-    }
-
-    if (!registrering.placering) {
-        mangler.push("Placering af smerterne");
-    }
-
-    if (!registrering.startDato) {
-        mangler.push("Startdato");
-    }
-
-    if (!registrering.startTid) {
-        mangler.push("Starttidspunkt");
-    }
-
-    if (!stadigSmerter && !registrering.slutDato) {
-        mangler.push("Slutdato");
-    }
-
-    if (!stadigSmerter && !registrering.slutTid) {
-        mangler.push("Sluttidspunkt");
-    }
-
-    // Kontrollerer, om patienten har udfyldt eller valgt noget.
-    // Skyderens standardværdi 0 tæller ikke som en udfyldt oplysning.
-    const nogetUdfyldt =
-        registrering.beskrivelse !== "" ||
-        Number(registrering.intensitet) !== 0 ||
-        smertetyper.length > 0 ||
-        andet !== "" ||
-        registrering.placering !== "" ||
-        registrering.startDato !== "" ||
-        registrering.startTid !== "" ||
-        registrering.slutDato !== "" ||
-        registrering.slutTid !== "" ||
-        registrering.stadigSmerter;
-
-    // Viser en dialog, hvis registreringen er tom eller mangler oplysninger.
-    if ((mangler.length > 0 || !nogetUdfyldt) && !gemAlligevel) {
-
-        const overlay = document.getElementById("gemDialogOverlay");
-        const besked = document.getElementById("gemDialogBesked");
-        const titel = document.getElementById("gemDialogTitel");
-        const gemKnap = document.getElementById("bekraeftGem");
-        const annullerKnap = document.getElementById("annullerGem");
-
-        // Kontrollerer, at dialogboksen findes i HTML-dokumentet.
-        if (!overlay || !besked || !titel || !gemKnap || !annullerKnap) {
-            if (fejl) {
-                fejl.textContent = "Bekræftelsesboksen kunne ikke åbnes.";
-            }
-            return;
-        }
-
-        // Hvis ingen oplysninger er udfyldt, spørges der om udlogning.
-        if (!nogetUdfyldt) {
-
-            titel.textContent = "Vil du logge ud?";
-
-            besked.textContent =
-                "Du har ikke udfyldt nogen oplysninger. Vil du logge ud uden at gemme en registrering?";
-
-            gemKnap.textContent = "Ja, log ud";
-            annullerKnap.textContent = "Bliv på siden";
-
-            gemKnap.dataset.logUd = "true";
-
-        } else {
-
-            // Hvis nogle oplysninger er udfyldt, vises mangellisten.
-            titel.textContent = "Vil du gemme og lukke?";
-
-            besked.textContent =
-                "Du mangler at udfylde følgende oplysninger:\n\n" +
-                mangler.map(punkt => "- " + punkt).join("\n") +
-                "\n\nVil du gemme og lukke alligevel?";
-
-            gemKnap.textContent = "Gem og luk alligevel";
-            annullerKnap.textContent = "Gå tilbage";
-
-            gemKnap.dataset.logUd = "false";
-        }
-
-        besked.style.whiteSpace = "pre-line";
-
-        // Åbner dialogboksen.
-        overlay.hidden = false;
-
-        // Flytter fokus til annuller-knappen.
-        annullerKnap.focus();
-        return;
-    }
-
-    // Oversætter patientens login-ID til det tilhørende ID i databasen.
-    const databasePatientID = {
-        "01": 6,
-        "02": 7
-    }[patientID];
-
+      
     try {
 
         // Sender smerteregistreringen til backend.
@@ -252,20 +143,22 @@ async function gemSmerteLog(event, gemAlligevel = false) {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                patient_id: databasePatientID,
-                smertetype: smertetyper.join(", "),
-                beskrivelse: registrering.beskrivelse,
-                smerteniveau: Number(registrering.intensitet),
-                dato: registrering.startDato,
-                smertetyper: registrering.smertetyper,
-                smertelokation: registrering.placering,
-                starttid: registrering.startTid,
-                slutdato: registrering.slutDato || null,
-                sluttid: registrering.slutTid || null,
-                igangvaerende: registrering.stadigSmerter,
-                anden_smertetype_beskrivelse:
-                    registrering.anden_smertetype_beskrivelse || null
-            })
+            smertetype: smertetyper.join(", "),
+            beskrivelse: registrering.beskrivelse || null,
+            smerteniveau:
+            registrering.intensitet === ""
+            ? null
+            : Number(registrering.intensitet),
+            dato: registrering.startDato || null,
+            smertetyper: registrering.smertetyper,
+            smertelokation: registrering.placering || null,
+            starttid: registrering.startTid || null,
+            slutdato: registrering.slutDato || null,
+            sluttid: registrering.slutTid || null,
+            igangvaerende: registrering.stadigSmerter,
+            anden_smertetype_beskrivelse:
+            registrering.anden_smertetype_beskrivelse || null
+})
         });
 
         if (!response.ok) {
@@ -276,10 +169,6 @@ async function gemSmerteLog(event, gemAlligevel = false) {
 
         console.error("Fejl ved gemning:", error);
 
-        if (fejl) {
-            fejl.textContent =
-                "Registreringen kunne ikke gemmes. Prøv igen.";
-        }
 
         const overlay = document.getElementById("gemDialogOverlay");
         if (overlay) overlay.hidden = true;
