@@ -21,7 +21,19 @@ export async function hentPatienter() {
 
     return result.rows;
 }
+// Opretter en ny patient i databasen.
+export async function opretPatient(data) {
+    const { cpr, navn } = data;
 
+    const result = await pool.query(
+        `INSERT INTO patients (cpr, navn)
+         VALUES ($1, $2)
+         RETURNING id, cpr, navn`,
+        [cpr, navn]
+    );
+
+    return result.rows[0];
+}
 // Tester, om forbindelsen til databasen virker.
 export async function testDatabase() {
     const result = await pool.query("SELECT NOW()");
