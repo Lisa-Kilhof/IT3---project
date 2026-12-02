@@ -167,26 +167,65 @@ async function gemSmerteLog(event, gemAlligevel = false) {
         mangler.push("Sluttidspunkt");
     }
 
-    // Hvis der mangler oplysninger, vises dialogboksen.
-    // Hvis patienten allerede har bekræftet, springes kontrollen over.
-    if (mangler.length > 0 && !gemAlligevel) {
+    // Kontrollerer, om patienten har udfyldt eller valgt noget.
+    // Skyderens standardværdi 0 tæller ikke som en udfyldt oplysning.
+    const nogetUdfyldt =
+        registrering.beskrivelse !== "" ||
+        Number(registrering.intensitet) !== 0 ||
+        smertetyper.length > 0 ||
+        andet !== "" ||
+        registrering.placering !== "" ||
+        registrering.startDato !== "" ||
+        registrering.startTid !== "" ||
+        registrering.slutDato !== "" ||
+        registrering.slutTid !== "" ||
+        registrering.stadigSmerter;
+
+    // Viser en dialog, hvis registreringen er tom eller mangler oplysninger.
+    if ((mangler.length > 0 || !nogetUdfyldt) && !gemAlligevel) {
 
         const overlay = document.getElementById("gemDialogOverlay");
         const besked = document.getElementById("gemDialogBesked");
+        const titel = document.getElementById("gemDialogTitel");
+        const gemKnap = document.getElementById("bekraeftGem");
+        const annullerKnap = document.getElementById("annullerGem");
 
         // Kontrollerer, at dialogboksen findes i HTML-dokumentet.
-        if (!overlay || !besked) {
+        if (!overlay || !besked || !titel || !gemKnap || !annullerKnap) {
             if (fejl) {
                 fejl.textContent = "Bekræftelsesboksen kunne ikke åbnes.";
             }
             return;
         }
 
-        // Viser de oplysninger, som mangler i registreringen.
-        besked.textContent =
-            "Du mangler at udfylde følgende oplysninger:\n\n" +
-            mangler.map(punkt => "- " + punkt).join("\n") +
-            "\n\nVil du gemme registreringen alligevel?";
+        // Hvis ingen oplysninger er udfyldt, spørges der om udlogning.
+        if (!nogetUdfyldt) {
+
+            titel.textContent = "Vil du logge ud?";
+
+            besked.textContent =
+                "Du har ikke udfyldt nogen oplysninger. Vil du logge ud uden at gemme en registrering?";
+
+            gemKnap.textContent = "Ja, log ud";
+            annullerKnap.textContent = "Bliv på siden";
+
+            gemKnap.dataset.logUd = "true";
+
+        } else {
+
+            // Hvis nogle oplysninger er udfyldt, vises mangellisten.
+            titel.textContent = "Vil du gemme og lukke?";
+
+            besked.textContent =
+                "Du mangler at udfylde følgende oplysninger:\n\n" +
+                mangler.map(punkt => "- " + punkt).join("\n") +
+                "\n\nVil du gemme og lukke alligevel?";
+
+            gemKnap.textContent = "Gem og luk alligevel";
+            annullerKnap.textContent = "Gå tilbage";
+
+            gemKnap.dataset.logUd = "false";
+        }
 
         besked.style.whiteSpace = "pre-line";
 
@@ -194,7 +233,7 @@ async function gemSmerteLog(event, gemAlligevel = false) {
         overlay.hidden = false;
 
         // Flytter fokus til annuller-knappen.
-        document.getElementById("annullerGem").focus();
+        annullerKnap.focus();
         return;
     }
 
@@ -317,9 +356,19 @@ document.addEventListener("DOMContentLoaded", function () {
         overlay.hidden = true;
     });
 
-    // Gemmer registreringen, selvom nogle oplysninger mangler.
+    // Logger ud eller gemmer registreringen afhængigt af dialogen.
     gemKnap.addEventListener("click", function () {
-        gemSmerteLog(null, true);
+
+        if (gemKnap.dataset.logUd === "true") {
+
+            // Logger patienten ud uden at gemme en tom registrering.
+            logUd();
+
+        } else {
+
+            // Gemmer registreringen, selvom nogle oplysninger mangler.
+            gemSmerteLog(null, true);
+        }
     });
 
     // Lukker dialogboksen, hvis der klikkes uden for selve boksen.
