@@ -210,9 +210,10 @@ app.post("/api/login", async (req, res) => {
 
     // Gemmer brugeren i sessionen
     req.session.bruger = {
-        id: bruger.id,
-        brugernavn: bruger.brugernavn
-    };
+    id: bruger.id,
+    brugernavn: bruger.brugernavn,
+    rolle: bruger.rolle
+};
 
     res.status(200).json({
         message: "Du er logget ind",

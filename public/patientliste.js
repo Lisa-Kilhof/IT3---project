@@ -7,29 +7,33 @@
 
 // Gemmer den valgte patient og åbner patientens detaljeside.
 // Funktionen kaldes fra patientknapperne på patientlisten.
-function visRegistreringer(navn) {
-
-    // Samler patienternes navne og tilhørende ID'er.
+async function visRegistreringer(navn) {
     const patienter = {
         "Anna Jensen": "01",
         "Mads Hansen": "02"
     };
 
-    // Kontrollerer, at brugeren er personale,
-    // og at det valgte navn findes på patientlisten.
-    if (
-        sessionStorage.getItem("rolle") !== "personale" ||
-        !patienter[navn]
-    ) {
+    // Kontrollér login og rolle via serveren.
+    try {
+        const response = await fetch("/api/me");
 
-        // Sender brugeren tilbage til forsiden, hvis kontrollen fejler.
-        window.location.href = "index.html";
+        if (!response.ok) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.bruger?.rolle !== "personale" || !patienter[navn]) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+    } catch (error) {
+        window.location.href = "login.html?rolle=personale";
         return;
     }
 
-    // Gemmer navnet på den valgte patient i sessionen.
+    // Gem den valgte patient, og åbn detaljesiden.
     sessionStorage.setItem("valgtPatient", navn);
-
-    // Åbner detaljesiden for den valgte patient.
     window.location.href = "detaljer.html";
 }

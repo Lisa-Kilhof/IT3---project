@@ -7,37 +7,47 @@
 
 // Viser oplysninger om den valgte patient.
 // Funktionen kaldes, når patientdetaljesiden åbnes.
-function visPatientDetaljer() {
+async function visPatientDetaljer() {
+    // Kontrollér login og rolle via serveren.
+    try {
+        const response = await fetch("/api/me");
 
-    // Kontrollerer, at brugeren er logget ind som sundhedspersonale.
-    if (sessionStorage.getItem("rolle") !== "personale") {
-        window.location.href = "index.html";
+        if (!response.ok) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.bruger?.rolle !== "personale") {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+    } catch (error) {
+        window.location.href = "login.html?rolle=personale";
         return;
     }
 
-    // Henter navnet på den patient, der blev valgt på patientlisten.
+    // Hent den valgte patient.
     const navn = sessionStorage.getItem("valgtPatient");
 
-    // Samler patienternes navne og tilhørende ID'er.
     const patienter = {
         "Anna Jensen": "01",
         "Mads Hansen": "02"
     };
 
-    // Finder patientens ID ud fra navnet.
     const patientID = patienter[navn];
 
-    // Kontrollerer, at der er valgt en gyldig patient.
     if (!patientID) {
         window.location.href = "patientliste.html";
         return;
     }
 
-    // Viser patientens navn og ID i HTML-elementerne.
+    // Vis patientens oplysninger.
     document.getElementById("patientNavn").textContent = navn;
     document.getElementById("patientID").textContent = patientID;
 
-    // Henter og viser patientens smerteregistreringer.
+    // Hent patientens registreringer.
     visPatientRegistreringer(patientID);
 }
 
