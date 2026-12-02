@@ -14,6 +14,13 @@ async function tjekPatientLogin() {
 
         if (!response.ok) {
             window.location.href = "login.html?rolle=patient";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.bruger?.rolle !== "patient") {
+            window.location.href = "login.html?rolle=patient";
         }
     } catch (error) {
         window.location.href = "login.html?rolle=patient";

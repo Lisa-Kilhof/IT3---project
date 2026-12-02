@@ -111,70 +111,67 @@ app.get("/api/symptomregistreringer", async (req, res) => {
     }
 });
 
-
 // POST: Opret en ny smerteregistrering
 app.post("/api/symptomregistreringer", kraevLogin, async (req, res) => {
     try {
         const data = req.body ?? {};
 
-        // Henter patientens ID fra login.
-        const patientId = Number(data.patient_id);
-
-        // Kontrollerer, at registreringen tilhører en gyldig patient.
-        if (!Number.isInteger(patientId) || patientId <= 0) {
-            return res.status(400).json({
-                error: "Ugyldigt patient_id"
+        // Kun patienter må oprette egne smerteregistreringer.
+        if (req.session.bruger.rolle !== "patient") {
+            return res.status(403).json({
+                error: "Kun patienter kan oprette smerteregistreringer"
             });
         }
 
-        // Smerteniveau er valgfrit.
-        // Hvis feltet er tomt, gemmes NULL.
-        const niveau =
-            data.smerteniveau === null ||
-            data.smerteniveau === undefined ||
-            data.smerteniveau === ""
-                ? null
-                : Number(data.smerteniveau);
+        // Patientens ID hentes fra login-sessionen.
+        const patientId = Number(req.session.bruger.patient_id);
 
-        // Kontrollerer kun smerteniveau, hvis der er angivet en værdi.
-        if (
-            niveau !== null &&
-            (!Number.isInteger(niveau) || niveau < 0 || niveau > 10)
-        ) {
-            return res.status(400).json({
-                error: "Ugyldigt smerteniveau"
-            });
-        }
+        const {
+            beskrivelse,
+            smerteniveau,
+            dato,
+            smertelokation,
+            starttid
+        } = data;
 
-        // Henter smertetyperne, hvis patienten har valgt nogen.
-        const smertetyper = Array.isArray(data.smertetyper)
-            ? data.smertetyper
-            : [];
+// Kontrollerer kun, at patientens ID er gyldigt.
+if (!Number.isInteger(patientId) || patientId <= 0) {
+    return res.status(400).json({
+        error: "Ugyldigt patient_id"
+    });
+}
 
-        // Tomme felter omdannes til NULL.
-        const tomEllerNull = vaerdi =>
-            vaerdi === null || vaerdi === undefined || vaerdi.trim() === ""
-                ? null
-                : vaerdi.trim();
+// Smerteniveau er valgfrit.
+const niveau =
+    smerteniveau === null ||
+    smerteniveau === undefined ||
+    smerteniveau === ""
+        ? null
+        : Number(smerteniveau);
 
-        // Kontrollerer, om smerterne stadig er i gang.
+// Kontrollerer kun smerteniveau, hvis der er angivet en værdi.
+if (
+    niveau !== null &&
+    (!Number.isInteger(niveau) || niveau < 0 || niveau > 10)
+) {
+    return res.status(400).json({
+        error: "Ugyldigt smerteniveau"
+    });
+}
         const igangvaerende = data.igangvaerende === true;
 
-        // Opretter registreringen i databasen.
         const nyRegistrering = await opretSymptomregistrering({
+            ...data,
             patient_id: patientId,
-            smertetype: tomEllerNull(smertetyper.join(", ")),
-            beskrivelse: tomEllerNull(data.beskrivelse),
             smerteniveau: niveau,
-            dato: tomEllerNull(data.dato),
-            smertetyper: smertetyper,
-            smertelokation: tomEllerNull(data.smertelokation),
-            starttid: tomEllerNull(data.starttid),
-            slutdato: tomEllerNull(data.slutdato),
-            sluttid: tomEllerNull(data.sluttid),
-            igangvaerende: igangvaerende,
+            smertetype: data.smertetype ??
+                (data.smertetyper || []).join(", "),
+            smertetyper: data.smertetyper || [],
+            igangvaerende,
+            slutdato: igangvaerende ? null : data.slutdato || null,
+            sluttid: igangvaerende ? null : data.sluttid || null,
             anden_smertetype_beskrivelse:
-                tomEllerNull(data.anden_smertetype_beskrivelse)
+                data.anden_smertetype_beskrivelse || null
         });
 
         res.status(201).json(nyRegistrering);
@@ -188,7 +185,6 @@ app.post("/api/symptomregistreringer", kraevLogin, async (req, res) => {
 app.post("/api/login", async (req, res) => {
     const { brugernavn, password } = req.body;
 
-<<<<<<< HEAD
     // Kontrollerer om begge felter er udfyldt
     if (!brugernavn || !password) {
         return res.status(400).json({
@@ -211,17 +207,19 @@ app.post("/api/login", async (req, res) => {
         bruger.password_hash
     );
 
+
     if (!passer) {
         return res.status(401).json({
             error: "Forkert brugernavn eller password"
         });
     }
 
-    // Gemmer brugeren i sessionen
-    req.session.bruger = {
+ // Gemmer brugeren i sessionen
+req.session.bruger = {
     id: bruger.id,
     brugernavn: bruger.brugernavn,
-    rolle: bruger.rolle
+    rolle: bruger.rolle,
+    patient_id: bruger.patient_id
 };
 
     res.status(200).json({
@@ -254,9 +252,6 @@ app.post("/api/logout", (req, res) => {
         res.status(204).end();
     });
 });
-=======
-
->>>>>>> origin/main
 // 404: Ukendt rute
 app.use((req, res) => {
     res.status(404).json({ error: "not found" });
