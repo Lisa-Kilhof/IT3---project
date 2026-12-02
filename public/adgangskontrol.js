@@ -26,6 +26,41 @@ async function tjekPatientLogin() {
         window.location.href = "login.html?rolle=patient";
     }
 }
+// Kontrollerer, om den aktuelle bruger er logget ind som personale.
+async function tjekPersonaleLogin() {
+    try {
+        const response = await fetch("/api/me");
+
+        if (!response.ok) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.bruger?.rolle !== "personale") {
+            window.location.href = "login.html?rolle=personale";
+        }
+    } catch (error) {
+        window.location.href = "login.html?rolle=personale";
+    }
+}
+// Henter og viser den aktuelle brugers navn.
+async function visBrugerNavn() {
+    try {
+        const response = await fetch("/api/me");
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        document.getElementById("brugerNavn").textContent =
+            data.bruger.brugernavn;
+
+    } catch (error) {
+        console.error("Kunne ikke hente bruger:", error);
+    }
+}
 // Logger brugeren ud og afslutter Express-sessionen.
 async function logUd() {
     try {

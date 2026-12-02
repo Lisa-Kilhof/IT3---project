@@ -21,10 +21,15 @@
 
 <!-- Kontrollerer, at brugeren er logget ind som sundhedspersonale,
      før patientlisten vises. Funktionen findes i adgangskontrol.js. -->
-<body onload="tjekPersonaleLogin()">
+<body onload="tjekPersonaleLogin(); visBrugerNavn()">
 
     <!-- Hovedområdet indeholder patientlisten. -->
     <main>
+<!-- Topbar med brugernavn og logout -->
+        <div class="topbar">
+            <span id="brugerNavn">Indlæser bruger...</span>
+            <button type="button" onclick="logUd()">Log ud</button>
+        </div>
 
         <!-- Samler overskrift og introduktion til siden. -->
         <header>
@@ -85,13 +90,7 @@
 
         <!-- Log ud-knappen bruger funktionen logUd() fra adgangskontrol.js
              til at rydde loginoplysningerne og sende brugeren tilbage. -->
-        <button
-            type="button"
-            class="sekundaer-knap"
-            onclick="logUd()"
-        >
-            Log ud
-        </button>
+        
 
     </main>
 

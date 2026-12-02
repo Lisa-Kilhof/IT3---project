@@ -88,7 +88,7 @@ app.post("/api/patients", kraevLogin, async (req, res) => {
 
 // GET: Hent smerteregistreringer
 // Kan filtreres på patient_id, fx /api/symptomregistreringer?patient_id=1
-app.get("/api/symptomregistreringer", async (req, res) => {
+app.get("/api/symptomregistreringer", kraevLogin, async (req, res) => {
     try {
         const patientId = req.query.patient_id
             ? Number(req.query.patient_id)

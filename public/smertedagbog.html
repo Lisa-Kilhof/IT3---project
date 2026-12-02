@@ -49,15 +49,15 @@
 
 <!-- Kontrollerer, at brugeren er logget ind som patient,
      før patientens smerteformular vises. -->
-<body onload="tjekPatientLogin()">
+<body onload="tjekPatientLogin();visBrugerNavn()">
 
     <!-- Hovedområdet indeholder hele smerteformularen. -->
     <main class="pain-form">
-
-        <!-- Log ud-knappen sender patienten tilbage til forsiden. -->
-        <button type="button" class="sekundaer-knap" onclick="logUd()">
-            Log ud
-        </button>
+<div class="topbar">
+    <span id="brugerNavn">Indlæser bruger...</span>
+    <button type="button" onclick="logUd()">Log ud</button>
+</div>
+      
 
         <!-- Overskrift og introduktion til smerteregistreringen. -->
         <h1>Smertedagbog</h1>

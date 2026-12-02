@@ -192,7 +192,7 @@ try {
 // Tilknytter hændelser til formularens elementer,
 // når HTML-dokumentet er indlæst.
 document.addEventListener("DOMContentLoaded", function () {
-
+     tjekPatientLogin();
     // Finder patientens smerteformular.
     const smerteForm = document.getElementById("smerteForm");
 
