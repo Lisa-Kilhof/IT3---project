@@ -55,64 +55,72 @@ app.get("/api/symptomregistreringer", async (req, res) => {
     }
 });
 
+
 // POST: Opret en ny smerteregistrering
 app.post("/api/symptomregistreringer", async (req, res) => {
     try {
         const data = req.body ?? {};
 
-        const {
-            patient_id,
-            smerteniveau
-        } = data;
+        // Henter patientens ID fra login.
+        const patientId = Number(data.patient_id);
 
-        // Kontroller de teknisk nødvendige felter
-        if (
-            !patient_id ||
-            smerteniveau === undefined ||
-            smerteniveau === null
-        ) {
+        // Kontrollerer, at registreringen tilhører en gyldig patient.
+        if (!Number.isInteger(patientId) || patientId <= 0) {
             return res.status(400).json({
-                error: "Patient eller smerteniveau mangler"
+                error: "Ugyldigt patient_id"
             });
         }
 
-        const patientId = Number(patient_id);
-        const niveau = Number(smerteniveau);
+        // Smerteniveau er valgfrit.
+        // Hvis feltet er tomt, gemmes NULL.
+        const niveau =
+            data.smerteniveau === null ||
+            data.smerteniveau === undefined ||
+            data.smerteniveau === ""
+                ? null
+                : Number(data.smerteniveau);
 
+        // Kontrollerer kun smerteniveau, hvis der er angivet en værdi.
         if (
-            !Number.isInteger(patientId) ||
-            patientId <= 0 ||
-            !Number.isInteger(niveau) ||
-            niveau < 0 ||
-            niveau > 10
+            niveau !== null &&
+            (!Number.isInteger(niveau) || niveau < 0 || niveau > 10)
         ) {
             return res.status(400).json({
-                error: "Ugyldige værdier"
+                error: "Ugyldigt smerteniveau"
             });
         }
 
+        // Henter smertetyperne, hvis patienten har valgt nogen.
+        const smertetyper = Array.isArray(data.smertetyper)
+            ? data.smertetyper
+            : [];
+
+        // Tomme felter omdannes til NULL.
+        const tomEllerNull = vaerdi =>
+            vaerdi === null || vaerdi === undefined || vaerdi.trim() === ""
+                ? null
+                : vaerdi.trim();
+
+        // Kontrollerer, om smerterne stadig er i gang.
         const igangvaerende = data.igangvaerende === true;
 
+        // Opretter registreringen i databasen.
         const nyRegistrering = await opretSymptomregistrering({
-            ...data,
-            
-            beskrivelse: data.beskrivelse?.trim() || null,
-            dato: data.dato || null,
-            smertelokation: data.smertelokation?.trim() || null,
-            starttid: data.starttid || null,
-            smertetype: data.smertetype || null,
             patient_id: patientId,
+            smertetype: tomEllerNull(smertetyper.join(", ")),
+            beskrivelse: tomEllerNull(data.beskrivelse),
             smerteniveau: niveau,
-            smertetype: data.smertetype ??
-                
-            (data.smertetyper || []).join(", "),
-            smertetyper: data.smertetyper || [],
-            igangvaerende,
-           slutdato: igangvaerende ? null : data.slutdato || null,
-           sluttid: igangvaerende ? null : data.sluttid || null,
-           anden_smertetype_beskrivelse:
-    data.anden_smertetype_beskrivelse || null
+            dato: tomEllerNull(data.dato),
+            smertetyper: smertetyper,
+            smertelokation: tomEllerNull(data.smertelokation),
+            starttid: tomEllerNull(data.starttid),
+            slutdato: tomEllerNull(data.slutdato),
+            sluttid: tomEllerNull(data.sluttid),
+            igangvaerende: igangvaerende,
+            anden_smertetype_beskrivelse:
+                tomEllerNull(data.anden_smertetype_beskrivelse)
         });
+
         res.status(201).json(nyRegistrering);
 
     } catch (fejl) {
@@ -120,6 +128,7 @@ app.post("/api/symptomregistreringer", async (req, res) => {
         res.status(500).json({ error: "serverfejl" });
     }
 });
+
 
 // 404: Ukendt rute
 app.use((req, res) => {
