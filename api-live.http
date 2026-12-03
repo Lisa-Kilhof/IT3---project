@@ -23,3 +23,10 @@ POST {{host}}/api/logout
 
 ### Efter logout: forventet 401
 GET {{host}}/api/patients
+### Opret registrering uden login: forventet 401
+POST {{host}}/api/symptomregistreringer
+Content-Type: application/json
+
+{
+  "beskrivelse": "Test uden login"
+}

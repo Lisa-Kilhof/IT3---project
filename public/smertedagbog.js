@@ -179,9 +179,19 @@ try {
     // Lukker dialogboksen efter gemning.
     const overlay = document.getElementById("gemDialogOverlay");
     if (overlay) overlay.hidden = true;
+const gemtDialog = document.getElementById("gemtDialog");
 
-    // Sender patienten tilbage til forsiden.
+document.getElementById("gemtDialogOK").onclick = function () {
     window.location.href = "index.html";
+};
+
+gemtDialog.oncancel = function (event) {
+    event.preventDefault();
+    window.location.href = "index.html";
+};
+
+gemtDialog.showModal();
+document.getElementById("gemtDialogOK").focus();
 }
 
 
