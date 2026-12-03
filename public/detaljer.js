@@ -63,6 +63,10 @@ async function visPatientRegistreringer(patientID) {
             return;
         }
 
+        // Brug patientens navn fra databasen via JOIN.
+document.getElementById("patientNavn").textContent =
+    registreringer[0].patient_navn;
+    
         registreringer.forEach((registrering, index) => {
             const boks = document.createElement("article");
             boks.className = "registration-item";

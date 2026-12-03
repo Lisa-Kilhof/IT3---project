@@ -1,23 +1,28 @@
 import { pool } from "./patients.js";
 
 export async function hentSymptomregistreringer(patientId = null) {
-    let resultat;
-
-    if (patientId !== null) {
-        resultat = await pool.query(
-            `SELECT *
-             FROM symptomregistreringer
-             WHERE patient_id = $1
-             ORDER BY dato DESC, id DESC`,
-            [patientId]
-        );
-    } else {
-        resultat = await pool.query(
-            `SELECT *
-             FROM symptomregistreringer
-             ORDER BY dato DESC, id DESC`
-        );
-    }
+    const resultat = await pool.query(
+        `SELECT
+            s.id,
+            s.patient_id,
+            s.smertetype,
+            s.beskrivelse,
+            s.smerteniveau,
+            s.dato,
+            s.smertetyper,
+            s.smertelokation,
+            s.starttid,
+            s.slutdato,
+            s.sluttid,
+            s.igangvaerende,
+            s.anden_smertetype_beskrivelse,
+            p.navn AS patient_navn
+         FROM symptomregistreringer AS s
+         JOIN patients AS p ON s.patient_id = p.id
+         WHERE ($1::integer IS NULL OR s.patient_id = $1::integer)
+         ORDER BY s.dato DESC, s.id DESC`,
+        [patientId]
+    );
 
     return resultat.rows;
 }
