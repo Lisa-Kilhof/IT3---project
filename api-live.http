@@ -1,0 +1,25 @@
+@host = https://it3-project-nu.vercel.app
+
+### Uden login: forventet 401
+GET {{host}}/api/patients
+
+### Login: forventet 200 med korrekte testoplysninger
+POST {{host}}/api/login
+Content-Type: application/json
+
+{
+  "brugernavn": "nancy",
+  "password": "INDSÆT_TESTKODE_LOKALT"
+}
+
+### Med login: forventet 200
+GET {{host}}/api/patients
+
+### Hent Testpatient 03's registreringer med login: forventet 200
+GET {{host}}/api/symptomregistreringer?patient_id=8
+
+### Log ud: forventet 204
+POST {{host}}/api/logout
+
+### Efter logout: forventet 401
+GET {{host}}/api/patients
