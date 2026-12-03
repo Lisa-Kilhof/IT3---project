@@ -1,167 +1,6 @@
-
 "use strict";
 
-// ======================================================
-// LOGIN OG VALG AF BRUGERROLLE
-// ======================================================
-//
-// Henter brugerrollen fra URL'en.
-// URL'en indeholder enten "patient" eller "personale".
-// Rollen bruges til at bestemme, hvilken type login der vises.
-function hentRolleFraUrl() {
-
-    // Opretter et objekt, der kan læse parametre fra URL'en.
-    const params = new URLSearchParams(window.location.search);
-
-    // Returnerer værdien af parameteren "rolle".
-    return params.get("rolle");
-}
-
-
-// Viser den korrekte loginoverskrift og beskrivelse.
-// Funktionen tilpasser loginformularen til den valgte brugerrolle.
-function visLoginSide() {
-
-    // Henter den valgte brugerrolle fra URL'en.
-    const rolle = hentRolleFraUrl();
-
-    // Kontrollerer, at brugerrollen er gyldig.
-    // Hvis rollen mangler eller er ukendt, sendes brugeren tilbage til forsiden.
-    if (rolle !== "patient" && rolle !== "personale") {
-        window.location.href = "index.html";
-        return;
-    }
-
-    // Finder de HTML-elementer, der skal tilpasses.
-    const titel = document.getElementById("loginTitel");
-    const beskrivelse = document.getElementById("loginBeskrivelse");
-    const idFelt = document.getElementById("brugerID");
-
-    // Tilpasser teksten, hvis brugeren logger ind som patient.
-    if (rolle === "patient") {
-        titel.textContent = "Patientlogin";
-        beskrivelse.textContent = "Indtast dit patient-ID og din adgangskode.";
-        idFelt.placeholder = "Patient-ID";
-
-    // Tilpasser teksten, hvis brugeren logger ind som sundhedspersonale.
-    } else {
-        titel.textContent = "Login for sundhedspersonale";
-        beskrivelse.textContent = "Indtast dit medarbejder-ID og din adgangskode.";
-        idFelt.placeholder = "Medarbejder-ID";
-    }
-}
-
-
-// Behandler loginformularen, når brugeren forsøger at logge ind.
-// Funktionen kontrollerer brugeroplysningerne og sender brugeren
-// videre til den side, der passer til brugerrollen.
-function haandterLogin(event) {
-
-    // Forhindrer formularen i at genindlæse siden automatisk.
-    event.preventDefault();
-
-    // Henter brugerrollen, det indtastede ID og adgangskoden.
-    const rolle = hentRolleFraUrl();
-    const id = document.getElementById("brugerID").value.trim();
-    const kode = document.getElementById("adgangskode").value;
-
-    // Finder området, hvor en eventuel fejlbesked skal vises.
-    const fejl = document.getElementById("loginFejl");
-
-    // Fjerner en tidligere fejlbesked, inden login kontrolleres igen.
-    fejl.textContent = "";
-
-    // Kontrollerer, om brugeren er en af de to patienter,
-    // og om adgangskoden stemmer.
-    if (rolle === "patient" && (id === "01" || id === "02") && kode === "1234") {
-
-        // Gemmer brugerrollen i sessionStorage.
-        // Oplysningerne bevares, mens browserfanens session er aktiv.
-        sessionStorage.setItem("rolle", "patient");
-
-        // Gemmer ID'et, så systemet ved, hvilken patients registreringer
-        // der skal gemmes og vises.
-        sessionStorage.setItem("patientID", id);
-
-        // Sender patienten videre til smerteformularen.
-        window.location.href = "smertedagbog.html";
-        return;
-    }
-
-    // Kontrollerer, om brugeren er sundhedspersonale
-    // med det korrekte medarbejder-ID og den korrekte adgangskode.
-    if (rolle === "personale" && id === "2001" && kode === "1234") {
-
-        // Gemmer brugerrollen, så systemet ved,
-        // at brugeren har adgang til personalets sider.
-        sessionStorage.setItem("rolle", "personale");
-
-        // Fjerner et eventuelt tidligere patient-ID fra sessionen,
-        // da sundhedspersonalet ikke skal registreres som en patient.
-        sessionStorage.removeItem("patientID");
-
-        // Sender sundhedspersonalet videre til patientlisten.
-        window.location.href = "patientliste.html";
-        return;
-    }
-
-    // Hvis ingen af loginbetingelserne er opfyldt,
-    // vises en fejlbesked til brugeren.
-    fejl.textContent = "Forkert bruger-ID eller adgangskode.";
-}
-
-
-// ======================================================
-// ADGANGSKONTROL
-// ======================================================
-
-// Kontrollerer, om den aktuelle bruger er logget ind som patient.
-// Funktionen bruges på patientens smerteformular.
-function tjekPatientLogin() {
-
-    // Kontrollerer både brugerrollen og patientens ID.
-    // Kun patienter med ID 01 eller 02 får adgang.
-    if (
-        sessionStorage.getItem("rolle") !== "patient" ||
-        !["01", "02"].includes(sessionStorage.getItem("patientID"))
-    ) {
-
-        // Sender brugeren tilbage til forsiden,
-        // hvis loginoplysningerne i sessionen ikke er gyldige.
-        window.location.href = "index.html";
-    }
-}
-
-
-// Kontrollerer, om den aktuelle bruger er logget ind som sundhedspersonale.
-// Funktionen bruges på sider, der kun er beregnet til personalet.
-function tjekPersonaleLogin() {
-
-    // Henter den gemte brugerrolle fra sessionStorage.
-    if (sessionStorage.getItem("rolle") !== "personale") {
-
-        // Sender brugeren tilbage til forsiden,
-        // hvis vedkommende ikke er logget ind som personale.
-        window.location.href = "index.html";
-    }
-}
-
-
-// Logger brugeren ud af systemet.
-function logUd() {
-
-    // Fjerner brugerrollen fra sessionen.
-    sessionStorage.removeItem("rolle");
-
-    // Fjerner patientens ID fra sessionen.
-    sessionStorage.removeItem("patientID");
-
-    // Fjerner den valgte patient fra sessionen.
-    sessionStorage.removeItem("valgtPatient");
-
-    // Sender brugeren tilbage til forsiden.
-    window.location.href = "index.html";
-}
+// Login håndteres i login.js, og adgangskontrol håndteres i adgangskontrol.js.
 
 
 // ======================================================
@@ -169,108 +8,79 @@ function logUd() {
 // ======================================================
 
 // Opdaterer tallet ved siden af skyderen for smerteintensitet.
-// Funktionen kaldes, når brugeren flytter skyderen.
 function opdaterIntensitet() {
-
-    // Finder skyderen, hvor patienten vælger intensitet fra 0 til 10.
     const slider = document.getElementById("painIntensity");
-
-    // Finder feltet, hvor det valgte tal vises.
     const output = document.getElementById("intensityValue");
 
-    // Kontrollerer, at begge HTML-elementer findes på siden.
     if (slider && output) {
-
-        // Opdaterer tallet, så det passer til skyderens aktuelle værdi.
         output.textContent = slider.value;
     }
 }
 
 
 // Viser eller skjuler felterne til slutdato og sluttidspunkt.
-// Hvis smerterne stadig er i gang, behøver patienten ikke angive en sluttid.
 function visSluttid() {
-
-    // Finder afkrydsningsfeltet, der angiver, om smerterne fortsætter.
     const igangvaerende = document.getElementById("painOngoing");
-
-    // Finder området med felterne til slutdato og sluttid.
     const slutFelter = document.getElementById("slutTidFelter");
-
-    // Finder de enkelte felter til slutdato og sluttid.
     const slutDato = document.getElementById("painEndDate");
     const slutTid = document.getElementById("painEndTime");
 
-    // Stopper funktionen, hvis de nødvendige elementer ikke findes.
     if (!igangvaerende || !slutFelter) return;
 
-    // Skjuler slutfelterne, når smerterne stadig er i gang.
-    // Ellers vises felterne igen.
     slutFelter.hidden = igangvaerende.checked;
 
-    // Slutdato og sluttid er kun obligatoriske,
-    // når patienten har markeret, at smerterne er stoppet.
     slutDato.required = !igangvaerende.checked;
     slutTid.required = !igangvaerende.checked;
 }
 
 
 // Viser eller skjuler tekstfeltet til valgmuligheden "Andet".
-// Hvis patienten vælger "Andet", skal vedkommende også beskrive smerten.
 function visAndetFelt() {
-
-    // Finder afkrydsningsfeltet for "Andet".
     const andetValgt = document.getElementById("otherPainType");
-
-    // Finder området, hvor den ekstra beskrivelse skal skrives.
     const andetFelt = document.getElementById("otherPainText");
-
-    // Finder tekstfeltet til den ekstra beskrivelse.
     const beskrivelse = document.getElementById("otherPainDescription");
 
-    // Stopper funktionen, hvis de nødvendige HTML-elementer mangler.
     if (!andetValgt || !andetFelt) return;
 
-    // Viser tekstfeltet, hvis "Andet" er valgt.
-    // Skjuler det igen, hvis valget fjernes.
     andetFelt.hidden = !andetValgt.checked;
-
-    // Gør den ekstra beskrivelse obligatorisk,
-    // når patienten har valgt "Andet".
     beskrivelse.required = andetValgt.checked;
 }
 
 
 // Henter, kontrollerer og gemmer patientens smerteregistrering.
-// Funktionen kaldes, når patienten indsender smerteformularen.
-// Hvis der mangler oplysninger, vises den tilpassede dialogboks.
 async function gemSmerteLog(event, gemAlligevel = false) {
 
     // Forhindrer formularen i at genindlæse siden.
     if (event) event.preventDefault();
 
-    // Henter ID'et på den patient, der er logget ind.
-    const patientID = sessionStorage.getItem("patientID");
-
-    // Finder området til fejlbeskeder i formularen.
     const fejl = document.getElementById("smerteFejl");
 
-    // Kontrollerer, at brugeren er logget ind som en gyldig patient.
-    if (
-        sessionStorage.getItem("rolle") !== "patient" ||
-        !["01", "02"].includes(patientID)
-    ) {
+    // Kontrollerer login via serverens session.
+    try {
+        const loginResponse = await fetch("/api/me");
 
-        // Sender brugeren tilbage til forsiden, hvis kontrollen fejler.
-        window.location.href = "index.html";
+        if (!loginResponse.ok) {
+            window.location.href = "login.html?rolle=patient";
+            return;
+        }
+
+        const loginData = await loginResponse.json();
+
+        if (loginData.bruger?.rolle !== "patient") {
+            window.location.href = "login.html?rolle=patient";
+            return;
+        }
+
+    } catch (error) {
+        console.error("Kunne ikke kontrollere login:", error);
+        window.location.href = "login.html?rolle=patient";
         return;
     }
 
     // Fjerner en tidligere fejlbesked.
     if (fejl) fejl.textContent = "";
 
-    // Finder alle afkrydsningsfelter for smertetyper,
-    // som patienten har valgt.
+    // Finder alle valgte smertetyper.
     const smertetyper = Array.from(
         document.querySelectorAll('input[name="painType"]:checked')
     ).map(felt => felt.value);
@@ -278,46 +88,38 @@ async function gemSmerteLog(event, gemAlligevel = false) {
     // Kontrollerer, om smerterne stadig er i gang.
     const stadigSmerter = document.getElementById("painOngoing").checked;
 
-    // Henter patientens eventuelle ekstra beskrivelse af smerten.
+    // Henter patientens ekstra beskrivelse.
     const andet = document.getElementById("otherPainDescription").value.trim();
 
-    // Samler oplysningerne fra formularen i ét objekt.
-    // Objektet repræsenterer én smerteregistrering.
+    // Samler oplysningerne fra formularen.
     const registrering = {
-
-        // Patientens egen beskrivelse af smerterne.
         beskrivelse: document.getElementById("painDescription").value.trim(),
 
-        // Den valgte smerteintensitet fra 0 til 10.
         intensitet: document.getElementById("painIntensity").value,
 
-        // De smertetyper, patienten har valgt.
         smertetyper: smertetyper,
 
-        // Patientens ekstra beskrivelse ved valget "Andet".
         anden_smertetype_beskrivelse: andet,
 
-        // Patientens beskrivelse af, hvor smerten sidder.
         placering: document.getElementById("painLocation").value.trim(),
 
-        // Dato og tidspunkt for smertens begyndelse.
         startDato: document.getElementById("painStartDate").value,
         startTid: document.getElementById("painStartTime").value,
 
-        // Slutdato og sluttid gemmes som tomme værdier,
-        // hvis smerterne stadig er i gang.
-        slutDato: stadigSmerter ? "" : document.getElementById("painEndDate").value,
-        slutTid: stadigSmerter ? "" : document.getElementById("painEndTime").value,
+        slutDato: stadigSmerter
+            ? ""
+            : document.getElementById("painEndDate").value,
 
-        // Gemmer, om smerterne stadig er i gang.
+        slutTid: stadigSmerter
+            ? ""
+            : document.getElementById("painEndTime").value,
+
         stadigSmerter: stadigSmerter,
 
-        // Gemmer tidspunktet, hvor registreringen blev oprettet.
         oprettet: new Date().toISOString()
     };
 
-    // Samler alle manglende oplysninger, så patienten kan
-    // vælge, om registreringen skal gemmes alligevel.
+    // Samler manglende oplysninger.
     const mangler = [];
 
     if (!registrering.beskrivelse) {
@@ -352,13 +154,12 @@ async function gemSmerteLog(event, gemAlligevel = false) {
         mangler.push("Sluttidspunkt");
     }
 
-    // Hvis der mangler oplysninger, vises den tilpassede dialogboks.
-    // Hvis patienten allerede har bekræftet, springes denne kontrol over.
+    // Viser dialogboksen, hvis der mangler oplysninger.
     if (mangler.length > 0 && !gemAlligevel) {
+
         const overlay = document.getElementById("gemDialogOverlay");
         const besked = document.getElementById("gemDialogBesked");
 
-        // Kontrollerer, at dialogboksen findes i HTML-dokumentet.
         if (!overlay || !besked) {
             if (fejl) {
                 fejl.textContent = "Bekræftelsesboksen kunne ikke åbnes.";
@@ -366,7 +167,6 @@ async function gemSmerteLog(event, gemAlligevel = false) {
             return;
         }
 
-        // Viser de oplysninger, som mangler i registreringen.
         besked.textContent =
             "Du mangler at udfylde følgende oplysninger:\n\n" +
             mangler.map(punkt => "- " + punkt).join("\n") +
@@ -374,73 +174,61 @@ async function gemSmerteLog(event, gemAlligevel = false) {
 
         besked.style.whiteSpace = "pre-line";
 
-        // Åbner dialogboksen.
         overlay.hidden = false;
 
-        // Flytter fokus til annuller-knappen.
         document.getElementById("annullerGem").focus();
         return;
     }
 
-    // Opretter en unik nøgle til patientens registreringer.
-    // Patient 01 og patient 02 får dermed hver deres liste.
-   // Oversætter patientens login-ID til det rigtige ID i Neon.
-const databasePatientID = {
-    "01": 6,
-    "02": 7
-}[patientID];
-
-try {
     // Sender smerteregistreringen til serveren.
-    const response = await fetch("/api/symptomregistreringer", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            patient_id: databasePatientID,
-            smertetype: smertetyper.join(", "),
-            beskrivelse: registrering.beskrivelse,
-            smerteniveau: Number(registrering.intensitet),
-            dato: registrering.startDato,
-            smertetyper: registrering.smertetyper,
-            smertelokation: registrering.placering,
-            starttid: registrering.startTid,
-            slutdato: registrering.slutDato || null,
-            sluttid: registrering.slutTid || null,
-            igangvaerende: registrering.stadigSmerter,
-           anden_smertetype_beskrivelse:
-           registrering.anden_smertetype_beskrivelse || null
-        })
-    });
+    // Patientens ID findes automatisk via login-sessionen på serveren.
+    try {
+        const response = await fetch("/api/symptomregistreringer", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                smertetype: smertetyper.join(", "),
+                beskrivelse: registrering.beskrivelse,
+                smerteniveau: Number(registrering.intensitet),
+                dato: registrering.startDato,
+                smertetyper: registrering.smertetyper,
+                smertelokation: registrering.placering,
+                starttid: registrering.startTid,
+                slutdato: registrering.slutDato || null,
+                sluttid: registrering.slutTid || null,
+                igangvaerende: registrering.stadigSmerter,
+                anden_smertetype_beskrivelse:
+                    registrering.anden_smertetype_beskrivelse || null
+            })
+        });
 
-    if (!response.ok) {
-        throw new Error("Registreringen kunne ikke gemmes.");
+        if (!response.ok) {
+            throw new Error("Registreringen kunne ikke gemmes.");
+        }
+
+    } catch (error) {
+        console.error("Fejl ved gemning:", error);
+
+        if (fejl) {
+            fejl.textContent =
+                "Registreringen kunne ikke gemmes. Prøv igen.";
+        }
+
+        const overlay = document.getElementById("gemDialogOverlay");
+        if (overlay) overlay.hidden = true;
+
+        return;
     }
-
-} catch (error) {
-    console.error("Fejl ved gemning:", error);
-
-    if (fejl) {
-        fejl.textContent =
-            "Registreringen kunne ikke gemmes. Prøv igen.";
-    }
-
-    const overlay = document.getElementById("gemDialogOverlay");
-    if (overlay) overlay.hidden = true;
-
-    return;
-}
-
 
     // Lukker dialogboksen efter gemning.
     const overlay = document.getElementById("gemDialogOverlay");
     if (overlay) overlay.hidden = true;
 
-    // Sender patienten tilbage til forsiden uden en ekstra browserbesked.
+    // Sender patienten tilbage til forsiden.
     window.location.href = "index.html";
 }
-
 
 
 // ======================================================
@@ -448,87 +236,105 @@ try {
 // ======================================================
 
 // Gemmer den valgte patient og åbner patientens detaljeside.
-// Funktionen kaldes fra knapperne på patientlisten.
-function visRegistreringer(navn) {
+async function visRegistreringer(navn) {
 
-    // Samler patienternes navne og tilhørende ID'er.
     const patienter = {
         "Anna Jensen": "01",
         "Mads Hansen": "02"
     };
 
-    // Kontrollerer, at brugeren er personale,
-    // og at det valgte navn findes på patientlisten.
-    if (
-        sessionStorage.getItem("rolle") !== "personale" ||
-        !patienter[navn]
-    ) {
+    // Kontrollerer brugerens rolle via serverens login-session.
+    try {
+        const response = await fetch("/api/me");
 
-        // Sender brugeren tilbage til forsiden, hvis kontrollen fejler.
-        window.location.href = "index.html";
+        if (!response.ok) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.bruger?.rolle !== "personale" || !patienter[navn]) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+    } catch (error) {
+        console.error("Kunne ikke kontrollere login:", error);
+        window.location.href = "login.html?rolle=personale";
         return;
     }
 
-    // Gemmer navnet på den valgte patient i sessionen.
+    // Gemmer kun den valgte patient til navigation.
+    // Dette bruges ikke til login eller adgangskontrol.
     sessionStorage.setItem("valgtPatient", navn);
 
-    // Åbner detaljesiden for den valgte patient.
     window.location.href = "detaljer.html";
 }
 
 
 // Viser oplysninger om den valgte patient.
-// Funktionen kaldes, når patientdetaljesiden åbnes.
-function visPatientDetaljer() {
+async function visPatientDetaljer() {
 
-    // Kontrollerer, at brugeren er logget ind som sundhedspersonale.
-    if (sessionStorage.getItem("rolle") !== "personale") {
-        window.location.href = "index.html";
+    // Kontrollerer, at brugeren er logget ind som personale.
+    try {
+        const response = await fetch("/api/me");
+
+        if (!response.ok) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.bruger?.rolle !== "personale") {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+    } catch (error) {
+        console.error("Kunne ikke kontrollere login:", error);
+        window.location.href = "login.html?rolle=personale";
         return;
     }
 
-    // Henter navnet på den patient, der blev valgt på patientlisten.
+    // Henter navnet på den valgte patient.
     const navn = sessionStorage.getItem("valgtPatient");
 
-    // Samler patienternes navne og ID'er.
     const patienter = {
         "Anna Jensen": "01",
         "Mads Hansen": "02"
     };
 
-    // Finder patientens ID ud fra navnet.
     const patientID = patienter[navn];
 
-    // Kontrollerer, at der er valgt en gyldig patient.
     if (!patientID) {
         window.location.href = "patientliste.html";
         return;
     }
 
-    // Viser patientens navn og ID i HTML-elementerne.
+    // Viser patientens navn og ID.
     document.getElementById("patientNavn").textContent = navn;
     document.getElementById("patientID").textContent = patientID;
 
-    // Henter og viser patientens smerteregistreringer.
+    // Henter patientens registreringer.
     visPatientRegistreringer(patientID);
 }
 
 
-
- // Henter og viser alle registreringer for en bestemt patient fra Neon.
+// Henter og viser alle registreringer for en bestemt patient fra Neon.
 async function visPatientRegistreringer(patientID) {
 
     const område = document.getElementById("patientRegistreringer");
     område.replaceChildren();
 
-    // Kobler login-ID til patientens rigtige ID i Neon.
+    // Kobler patientens ID til det rigtige ID i Neon.
     const databasePatientID = {
         "01": 6,
         "02": 7
     }[patientID];
 
     try {
-        // Henter patientens registreringer fra backend.
         const response = await fetch(
             `/api/symptomregistreringer?patient_id=${databasePatientID}`
         );
@@ -539,7 +345,6 @@ async function visPatientRegistreringer(patientID) {
 
         const registreringer = await response.json();
 
-        // Viser en besked, hvis patienten ikke har registreringer.
         if (registreringer.length === 0) {
             område.textContent = "Ingen smerteregistreringer endnu.";
             return;
@@ -557,6 +362,7 @@ async function visPatientRegistreringer(patientID) {
 
             // Hjælpefunktion til at vise oplysninger.
             function tilføjOplysning(tekst, værdi) {
+
                 const linje = document.createElement("p");
 
                 linje.textContent =
@@ -601,11 +407,14 @@ async function visPatientRegistreringer(patientID) {
             tilføjOplysning("Starttidspunkt", registrering.starttid);
 
             if (registrering.igangvaerende) {
+
                 tilføjOplysning(
                     "Status",
                     "Smerterne er ikke stoppet endnu"
                 );
+
             } else {
+
                 tilføjOplysning("Slutdato", registrering.slutdato);
                 tilføjOplysning("Sluttidspunkt", registrering.sluttid);
             }
@@ -614,6 +423,7 @@ async function visPatientRegistreringer(patientID) {
         });
 
     } catch (fejl) {
+
         console.error("Fejl ved hentning af registreringer:", fejl);
 
         område.textContent =
@@ -626,25 +436,11 @@ async function visPatientRegistreringer(patientID) {
 // INITIALISERING AF SIDERNES FUNKTIONER
 // ======================================================
 
-// Venter, indtil HTML-dokumentet er indlæst,
-// før der tilføjes hændelser til formularerne.
 document.addEventListener("DOMContentLoaded", function () {
-
-    // Finder loginformularen.
-    const loginForm = document.getElementById("loginForm");
-
-    // Hvis loginformularen findes på siden,
-    // vises den korrekte logintekst, og loginfunktionen tilknyttes.
-    if (loginForm) {
-        visLoginSide();
-        loginForm.addEventListener("submit", haandterLogin);
-    }
 
     // Finder patientens smerteformular.
     const smerteForm = document.getElementById("smerteForm");
 
-    // Hvis smerteformularen findes, tilknyttes funktionen,
-    // der kontrollerer og gemmer registreringen.
     if (smerteForm) {
         smerteForm.addEventListener("submit", gemSmerteLog);
     }
@@ -652,8 +448,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // Finder afkrydsningsfeltet for "Andet".
     const andetValgt = document.getElementById("otherPainType");
 
-    // Tilknytter funktionen, der viser eller skjuler tekstfeltet.
-    // Funktionen køres også med det samme for at sikre korrekt visning.
     if (andetValgt) {
         andetValgt.addEventListener("change", visAndetFelt);
         visAndetFelt();
@@ -662,8 +456,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // Finder afkrydsningsfeltet for igangværende smerter.
     const igangvaerende = document.getElementById("painOngoing");
 
-    // Tilknytter funktionen, der viser eller skjuler slutfelterne.
-    // Funktionen køres også ved indlæsning, så formularen starter korrekt.
     if (igangvaerende) {
         igangvaerende.addEventListener("change", visSluttid);
         visSluttid();
@@ -675,37 +467,34 @@ document.addEventListener("DOMContentLoaded", function () {
 // BEKRÆFTELSESDIALOG TIL SMERTEREGISTRERING
 // ======================================================
 
-// Tilknytter funktioner til dialogboksens knapper.
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Finder dialogboksen og dens knapper.
     const overlay = document.getElementById("gemDialogOverlay");
     const annullerKnap = document.getElementById("annullerGem");
     const gemKnap = document.getElementById("bekraeftGem");
 
-    // Stopper, hvis dialogboksen ikke findes på den aktuelle side.
     if (!overlay || !annullerKnap || !gemKnap) {
         return;
     }
 
-    // Lukker dialogboksen uden at gemme registreringen.
+    // Lukker dialogboksen uden at gemme.
     annullerKnap.addEventListener("click", function () {
         overlay.hidden = true;
     });
 
-    // Gemmer registreringen, selvom nogle oplysninger mangler.
+    // Gemmer registreringen, selvom oplysninger mangler.
     gemKnap.addEventListener("click", function () {
         gemSmerteLog(null, true);
     });
 
-    // Lukker dialogboksen, hvis der klikkes uden for selve boksen.
+    // Lukker dialogboksen ved klik uden for boksen.
     overlay.addEventListener("click", function (event) {
         if (event.target === overlay) {
             overlay.hidden = true;
         }
     });
 
-    // Gør det muligt at lukke dialogboksen med Escape.
+    // Lukker dialogboksen med Escape.
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !overlay.hidden) {
             overlay.hidden = true;

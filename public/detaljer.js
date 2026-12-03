@@ -1,19 +1,27 @@
-
 "use strict";
 
-// ======================================================
-// PATIENTDETALJER
-// ======================================================
+// Kontrollerer login og viser den valgte patient.
+async function visPatientDetaljer() {
+    try {
+        const response = await fetch("/api/me");
 
-// Viser oplysninger om den valgte patient.
-// Funktionen kaldes, når patientdetaljesiden åbnes.
-function visPatientDetaljer() {
-    if (sessionStorage.getItem("rolle") !== "personale") {
-        window.location.href = "index.html";
+        if (!response.ok) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.bruger?.rolle !== "personale") {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+    } catch (fejl) {
+        window.location.href = "login.html?rolle=personale";
         return;
     }
 
-    // Henter patientens navn og database-ID fra patientlisten.
+    // Patientvalget gemmes af patientliste.js.
     const navn = sessionStorage.getItem("valgtPatient");
     const patientID = Number(sessionStorage.getItem("valgtPatientID"));
 
@@ -25,22 +33,24 @@ function visPatientDetaljer() {
     document.getElementById("patientNavn").textContent = navn;
     document.getElementById("patientID").textContent = patientID;
 
-    visPatientRegistreringer(patientID);
+    await visPatientRegistreringer(patientID);
 }
 
-
-// Henter og viser alle registreringer for en bestemt patient fra databasen.
+// Henter og viser den valgte patients registreringer.
 async function visPatientRegistreringer(patientID) {
-
     const område = document.getElementById("patientRegistreringer");
     område.replaceChildren();
 
-
     try {
-        // Henter patientens registreringer fra backend.
         const response = await fetch(
-    `/api/symptomregistreringer?patient_id=${patientID}`
-);
+            `/api/symptomregistreringer?patient_id=${patientID}`
+        );
+
+        // Hvis sessionen er udløbet, åbnes login-siden.
+        if (response.status === 401) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
 
         if (!response.ok) {
             throw new Error("Registreringerne kunne ikke hentes.");
@@ -48,15 +58,12 @@ async function visPatientRegistreringer(patientID) {
 
         const registreringer = await response.json();
 
-        // Viser en besked, hvis patienten ikke har registreringer.
         if (registreringer.length === 0) {
             område.textContent = "Ingen smerteregistreringer endnu.";
             return;
         }
 
-        // Gennemgår alle registreringerne.
         registreringer.forEach((registrering, index) => {
-
             const boks = document.createElement("article");
             boks.className = "registration-item";
 
@@ -64,7 +71,6 @@ async function visPatientRegistreringer(patientID) {
             overskrift.textContent = "Registrering " + (index + 1);
             boks.appendChild(overskrift);
 
-            // Hjælpefunktion til at vise oplysninger om registreringen.
             function tilføjOplysning(tekst, værdi) {
                 const linje = document.createElement("p");
 
@@ -121,11 +127,8 @@ async function visPatientRegistreringer(patientID) {
 
             område.appendChild(boks);
         });
-
     } catch (fejl) {
-
         console.error("Fejl ved hentning af registreringer:", fejl);
-
         område.textContent =
             "Registreringerne kunne ikke hentes. Prøv igen.";
     }

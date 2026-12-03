@@ -7,47 +7,69 @@
 
 // Kontrollerer, om den aktuelle bruger er logget ind som patient.
 // Funktionen bruges på patientens smerteformular.
-function tjekPatientLogin() {
+// Kontrollerer, om patienten er logget ind via Express-sessionen.
+async function tjekPatientLogin() {
+    try {
+        const response = await fetch("/api/me");
 
-    // Kontrollerer både brugerrollen og patientens ID.
-    // Kun patienter med ID 01 eller 02 får adgang.
-    if (
-        sessionStorage.getItem("rolle") !== "patient" ||
-        !["01", "02"].includes(sessionStorage.getItem("patientID"))
-    ) {
+        if (!response.ok) {
+            window.location.href = "login.html?rolle=patient";
+            return;
+        }
 
-        // Sender brugeren tilbage til forsiden,
-        // hvis loginoplysningerne i sessionen ikke er gyldige.
-        window.location.href = "index.html";
+        const data = await response.json();
+
+        if (data.bruger?.rolle !== "patient") {
+            window.location.href = "login.html?rolle=patient";
+        }
+    } catch (error) {
+        window.location.href = "login.html?rolle=patient";
     }
 }
+// Kontrollerer, om den aktuelle bruger er logget ind som personale.
+async function tjekPersonaleLogin() {
+    try {
+        const response = await fetch("/api/me");
 
+        if (!response.ok) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
 
-// Kontrollerer, om den aktuelle bruger er logget ind som sundhedspersonale.
-// Funktionen bruges på sider, der kun er beregnet til personalet.
-function tjekPersonaleLogin() {
+        const data = await response.json();
 
-    // Henter den gemte brugerrolle fra sessionStorage.
-    if (sessionStorage.getItem("rolle") !== "personale") {
-
-        // Sender brugeren tilbage til forsiden,
-        // hvis vedkommende ikke er logget ind som personale.
-        window.location.href = "index.html";
+        if (data.bruger?.rolle !== "personale") {
+            window.location.href = "login.html?rolle=personale";
+        }
+    } catch (error) {
+        window.location.href = "login.html?rolle=personale";
     }
 }
+// Henter og viser den aktuelle brugers navn.
+async function visBrugerNavn() {
+    try {
+        const response = await fetch("/api/me");
 
+        if (!response.ok) return;
 
-// Logger brugeren ud af systemet og afslutter den aktuelle session.
-function logUd() {
+        const data = await response.json();
 
-    // Fjerner brugerrollen fra sessionen.
-    sessionStorage.removeItem("rolle");
+        document.getElementById("brugerNavn").textContent =
+            data.bruger.brugernavn;
 
-    // Fjerner patientens ID fra sessionen.
-    sessionStorage.removeItem("patientID");
-
-    // Fjerner den valgte patient fra sessionen.
-    sessionStorage.removeItem("valgtPatient");
+    } catch (error) {
+        console.error("Kunne ikke hente bruger:", error);
+    }
+}
+// Logger brugeren ud og afslutter Express-sessionen.
+async function logUd() {
+    try {
+        await fetch("/api/logout", {
+            method: "POST"
+        });
+    } catch (error) {
+        console.error("Fejl ved logout:", error);
+    }
 
     // Sender brugeren tilbage til forsiden.
     window.location.href = "index.html";

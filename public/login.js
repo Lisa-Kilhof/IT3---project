@@ -50,52 +50,42 @@ function visLoginSide() {
     }
 }
 
-
-// Behandler loginformularen og kontrollerer brugerens loginoplysninger.
-function haandterLogin(event) {
-
-    // Forhindrer formularen i at genindlæse siden automatisk.
+// Behandler loginformularen og sender oplysningerne til serveren.
+async function haandterLogin(event) {
     event.preventDefault();
 
-    // Henter brugerrollen, det indtastede ID og adgangskoden.
-    const rolle = hentRolleFraUrl();
-    const id = document.getElementById("brugerID").value.trim();
-    const kode = document.getElementById("adgangskode").value;
-
-    // Finder området, hvor en eventuel fejlbesked skal vises.
+    const brugernavn = document.getElementById("brugerID").value.trim();
+    const password = document.getElementById("adgangskode").value;
     const fejl = document.getElementById("loginFejl");
 
-    // Fjerner en tidligere fejlbesked, inden login kontrolleres igen.
     fejl.textContent = "";
 
-    // Kontrollerer patientens ID og adgangskode.
-    if (rolle === "patient" && (id === "01" || id === "02") && kode === "1234") {
+    try {
+        const res = await fetch("/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ brugernavn, password })
+        });
 
-        // Gemmer brugerrollen og patientens ID i sessionStorage.
-        sessionStorage.setItem("rolle", "patient");
-        sessionStorage.setItem("patientID", id);
+        if (!res.ok) {
+            const data = await res.json();
+            fejl.textContent = data.error || "Login mislykkedes.";
+            return;
+        }
 
-        // Sender patienten videre til smerteformularen.
-        window.location.href = "smertedagbog.html";
-        return;
+        const rolle = hentRolleFraUrl();
+
+        if (rolle === "patient") {
+            window.location.href = "smertedagbog.html";
+        } else {
+            window.location.href = "patientliste.html";
+        }
+    } catch (error) {
+        fejl.textContent = "Kunne ikke kontakte serveren. Prøv igen.";
     }
-
-    // Kontrollerer sundhedspersonalets ID og adgangskode.
-    if (rolle === "personale" && id === "2001" && kode === "1234") {
-
-        // Gemmer brugerrollen og fjerner et eventuelt tidligere patient-ID.
-        sessionStorage.setItem("rolle", "personale");
-        sessionStorage.removeItem("patientID");
-
-        // Sender sundhedspersonalet videre til patientlisten.
-        window.location.href = "patientliste.html";
-        return;
-    }
-
-    // Viser en fejlbesked, hvis loginoplysningerne ikke er korrekte.
-    fejl.textContent = "Forkert bruger-ID eller adgangskode.";
 }
-
 
 // Initialiserer loginformularen, når HTML-dokumentet er indlæst.
 document.addEventListener("DOMContentLoaded", function () {

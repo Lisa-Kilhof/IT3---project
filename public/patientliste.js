@@ -1,16 +1,36 @@
 "use strict";
 
-// Henter patienterne fra serveren og viser dem på siden.
+// Kontrollerer login og henter patienterne fra serveren.
 async function hentOgVisPatienter() {
     const liste = document.getElementById("patientliste");
 
-    if (sessionStorage.getItem("rolle") !== "personale") {
-        window.location.href = "index.html";
-        return;
-    }
-
     try {
+        // Login og rolle kontrolleres gennem serverens session.
+        const loginResponse = await fetch("/api/me");
+
+        if (loginResponse.status === 401) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+        if (!loginResponse.ok) {
+            throw new Error("Login kunne ikke kontrolleres.");
+        }
+
+        const loginData = await loginResponse.json();
+
+        if (loginData.bruger?.rolle !== "personale") {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
+
+        // Henter patienternes navne og ID'er fra databasen.
         const response = await fetch("/api/patients");
+
+        if (response.status === 401) {
+            window.location.href = "login.html?rolle=personale";
+            return;
+        }
 
         if (!response.ok) {
             throw new Error("Patienterne kunne ikke hentes.");
@@ -53,7 +73,7 @@ async function hentOgVisPatienter() {
     }
 }
 
-// Gemmer den valgte patients navn og database-ID.
+// Gemmer patientvalget til detaljesiden.
 function visRegistreringer(patient) {
     sessionStorage.setItem("valgtPatient", patient.navn);
     sessionStorage.setItem("valgtPatientID", String(patient.id));
