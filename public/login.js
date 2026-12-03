@@ -69,8 +69,9 @@ async function haandterLogin(event) {
             body: JSON.stringify({ brugernavn, password })
         });
 
+                const data = await res.json();
+
         if (!res.ok) {
-            const data = await res.json();
             fejl.textContent = data.error || "Login mislykkedes.";
             return;
         }

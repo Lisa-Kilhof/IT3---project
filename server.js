@@ -12,22 +12,26 @@ import {
 } from "./symptomregistreringer.js";
 
 import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import bcrypt from "bcryptjs";
 import { findBruger } from "./brugere.js";
-
+const PgSession = connectPgSimple(session);
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use(session({
+    store: new PgSession({ conString: process.env.DATABASE_URL }),
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    cookie: {
+        cookie: {
         httpOnly: true,
-        secure: false,
+        sameSite: "lax",
+        secure: Boolean(process.env.VERCEL),
         maxAge: 1000 * 60 * 60
     }
 }));
@@ -49,7 +53,7 @@ app.use(express.static(path.join(import.meta.dirname, "public")));
 
 
 // GET: Hent alle patienter fra Neon
-app.get("/api/patients", async (req, res) => {
+app.get("/api/patients", kraevLogin, async (req, res) => {
     try {
         const patienter = await hentPatienter();
         res.status(200).json(patienter);
