@@ -35,54 +35,10 @@
         </header>
 
         <!-- Viser de patienter, som sundhedspersonalet kan vælge imellem. -->
-        <section class="patientliste">
-
-            <!-- PATIENT 1 -->
-
-            <!-- Hvert patientkort viser patientens navn og ID.
-                 Knappen sender patientens navn til funktionen
-                 visRegistreringer() i patientliste.js. -->
-            <article class="patientkort">
-
-                <h2>Anna Jensen</h2>
-
-                <!-- Patientens ID bruges til at finde registreringerne. -->
-                <p>Patient-ID: 01</p>
-
-                <!-- Åbner siden med Annas smerteregistreringer. -->
-                <button
-                    type="button"
-                    onclick="visRegistreringer('Anna Jensen')"
-                >
-                    Se registreringer
-                </button>
-
-            </article>
-
-
-            <!-- PATIENT 2 -->
-
-            <!-- Dette kort fungerer på samme måde som det første,
-                 men viser oplysningerne for en anden patient. -->
-            <article class="patientkort">
-
-                <h2>Mads Hansen</h2>
-
-                <!-- Patientens ID bruges til at finde registreringerne. -->
-                <p>Patient-ID: 02</p>
-
-                <!-- Åbner siden med Mads' smerteregistreringer. -->
-                <button
-                    type="button"
-                    onclick="visRegistreringer('Mads Hansen')"
-                >
-                    Se registreringer
-                </button>
-
-            </article>
-
-        </section>
-
+        <!-- Patienterne hentes fra API'et og vises her med JavaScript. -->
+<section class="patientliste" id="patientliste">
+    <p>Henter patienter…</p>
+</section>
         <!-- Log ud-knappen bruger funktionen logUd() fra adgangskontrol.js
              til at rydde loginoplysningerne og sende brugeren tilbage. -->
         <button

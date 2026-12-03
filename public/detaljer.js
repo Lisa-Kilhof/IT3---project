@@ -8,36 +8,23 @@
 // Viser oplysninger om den valgte patient.
 // Funktionen kaldes, når patientdetaljesiden åbnes.
 function visPatientDetaljer() {
-
-    // Kontrollerer, at brugeren er logget ind som sundhedspersonale.
     if (sessionStorage.getItem("rolle") !== "personale") {
         window.location.href = "index.html";
         return;
     }
 
-    // Henter navnet på den patient, der blev valgt på patientlisten.
+    // Henter patientens navn og database-ID fra patientlisten.
     const navn = sessionStorage.getItem("valgtPatient");
+    const patientID = Number(sessionStorage.getItem("valgtPatientID"));
 
-    // Samler patienternes navne og tilhørende ID'er.
-    const patienter = {
-        "Anna Jensen": "01",
-        "Mads Hansen": "02"
-    };
-
-    // Finder patientens ID ud fra navnet.
-    const patientID = patienter[navn];
-
-    // Kontrollerer, at der er valgt en gyldig patient.
-    if (!patientID) {
+    if (!navn || !Number.isInteger(patientID) || patientID <= 0) {
         window.location.href = "patientliste.html";
         return;
     }
 
-    // Viser patientens navn og ID i HTML-elementerne.
     document.getElementById("patientNavn").textContent = navn;
     document.getElementById("patientID").textContent = patientID;
 
-    // Henter og viser patientens smerteregistreringer.
     visPatientRegistreringer(patientID);
 }
 
@@ -48,17 +35,12 @@ async function visPatientRegistreringer(patientID) {
     const område = document.getElementById("patientRegistreringer");
     område.replaceChildren();
 
-    // Kobler login-ID til patientens ID i databasen.
-    const databasePatientID = {
-        "01": 6,
-        "02": 7
-    }[patientID];
 
     try {
         // Henter patientens registreringer fra backend.
         const response = await fetch(
-            `/api/symptomregistreringer?patient_id=${databasePatientID}`
-        );
+    `/api/symptomregistreringer?patient_id=${patientID}`
+);
 
         if (!response.ok) {
             throw new Error("Registreringerne kunne ikke hentes.");
