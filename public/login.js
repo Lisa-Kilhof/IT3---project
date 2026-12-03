@@ -77,7 +77,12 @@ async function haandterLogin(event) {
         }
 
         const rolle = hentRolleFraUrl();
-
+if (data.bruger?.rolle !== rolle) {
+    await fetch("/api/logout", { method: "POST" });
+    fejl.textContent =
+        "Forkert bruger-ID eller adgangskode.";
+    return;
+}
         if (rolle === "patient") {
             window.location.href = "smertedagbog.html";
         } else {
