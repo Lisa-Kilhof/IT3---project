@@ -1,6 +1,9 @@
 import { pool } from "./patients.js";
 
+// Henter smerteregistreringer fra databasen, eventuelt filtreret efter patientens ID
 export async function hentSymptomregistreringer(patientId = null) {
+
+// Henter registreringerne og tilhørende patientoplysninger fra databasen
     const resultat = await pool.query(
         `SELECT
             s.id,
@@ -23,11 +26,13 @@ export async function hentSymptomregistreringer(patientId = null) {
          ORDER BY s.dato DESC, s.id DESC`,
         [patientId]
     );
-
+// Returnerer de hentede registreringer
     return resultat.rows;
 }
-
+// Opretter en ny smerteregistrering med de modtagne oplysninger
 export async function opretSymptomregistrering(data) {
+
+// Udtrækker oplysningerne fra den modtagne registrering
     const {
         patient_id,
         smertetype,
@@ -43,6 +48,7 @@ export async function opretSymptomregistrering(data) {
         anden_smertetype_beskrivelse
     } = data;
 
+// Indsætter smerteregistreringen i symptomregistreringer-tabellen
     const resultat = await pool.query(
         `INSERT INTO symptomregistreringer (
             patient_id,
@@ -78,6 +84,6 @@ export async function opretSymptomregistrering(data) {
             anden_smertetype_beskrivelse || null
         ]
     );
-
+// Returnerer den nyoprettede registrering
     return resultat.rows[0];
 }

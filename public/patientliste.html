@@ -25,7 +25,7 @@
 
     <!-- Hovedområdet indeholder patientlisten. -->
     <main>
-<!-- Topbar med brugernavn og logout -->
+<!-- Viser den indloggede brugers navn og en knap til at logge ud. --> 
         <div class="topbar">
             <span id="brugerNavn">Indlæser bruger...</span>
             <button type="button" onclick="logUd()">Log ud</button>
@@ -39,9 +39,8 @@
             <p>Vælg en patient for at se vedkommendes smerteregistreringer.</p>
         </header>
 
-        <!-- Viser de patienter, som sundhedspersonalet kan vælge imellem. -->
-        <!-- Patienterne hentes fra API'et og vises her med JavaScript. -->
-<section class="patientliste" id="patientliste">
+        <!-- Viser patienterne, som hentes fra serveren og indsættes med JavaScript. -->
+        <section class="patientliste" id="patientliste">
     <p>Henter patienter…</p>
 </section>
         <!-- Log ud-knappen bruger funktionen logUd() fra adgangskontrol.js

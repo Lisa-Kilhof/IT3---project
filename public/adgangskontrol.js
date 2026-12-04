@@ -7,7 +7,6 @@
 
 // Kontrollerer, om den aktuelle bruger er logget ind som patient.
 // Funktionen bruges på patientens smerteformular.
-// Kontrollerer, om patienten er logget ind via Express-sessionen.
 async function tjekPatientLogin() {
     try {
         const response = await fetch("/api/me");

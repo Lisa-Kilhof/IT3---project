@@ -13,6 +13,8 @@ pool.on("error", (err) => {
 
 // Finder en bruger ud fra brugernavn
 export async function findBruger(brugernavn) {
+
+// Søger efter brugeren i brugere-tabellen ud fra brugernavnet
     const result = await pool.query(
         "SELECT * FROM brugere WHERE brugernavn = $1",
         [brugernavn]

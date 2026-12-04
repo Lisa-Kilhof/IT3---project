@@ -11,7 +11,7 @@ function opdaterIntensitet() {
     const slider = document.getElementById("painIntensity");
     const output = document.getElementById("intensityValue");
 
-    // Kontrollerer, at begge HTML-elementer findes på siden.
+// Kontrollerer, at begge HTML-elementer findes på siden.
     if (slider && output) {
         output.textContent = slider.value;
     }
@@ -27,14 +27,14 @@ function visSluttid() {
     const slutDato = document.getElementById("painEndDate");
     const slutTid = document.getElementById("painEndTime");
 
-    // Stopper funktionen, hvis de nødvendige elementer ikke findes.
+// Stopper funktionen, hvis de nødvendige elementer ikke findes.
     if (!igangvaerende || !slutFelter) return;
 
-    // Skjuler slutfelterne, når smerterne stadig er i gang.
+// Skjuler slutfelterne, når smerterne stadig er i gang.
     slutFelter.hidden = igangvaerende.checked;
 
-    // Slutdato og sluttid er kun obligatoriske,
-    // når patienten har markeret, at smerterne er stoppet.
+// Slutdato og sluttid er kun obligatoriske,
+// når patienten har markeret, at smerterne er stoppet.
     slutDato.required = !igangvaerende.checked;
     slutTid.required = !igangvaerende.checked;
 }
@@ -47,10 +47,10 @@ function visAndetFelt() {
     const andetFelt = document.getElementById("otherPainText");
     const beskrivelse = document.getElementById("otherPainDescription");
 
-    // Stopper funktionen, hvis de nødvendige HTML-elementer mangler.
+// Stopper funktionen, hvis de nødvendige HTML-elementer mangler.
     if (!andetValgt || !andetFelt) return;
 
-    // Viser tekstfeltet, hvis "Andet" er valgt.
+// Viser tekstfeltet, hvis "Andet" er valgt.
     andetFelt.hidden = !andetValgt.checked;
 
     // Gør den ekstra beskrivelse obligatorisk,
@@ -64,10 +64,10 @@ function visAndetFelt() {
 // hvor patienten kan vælge at gemme registreringen alligevel.
 async function gemSmerteLog(event, gemAlligevel = false) {
 
-    // Forhindrer formularen i at genindlæse siden.
+// Forhindrer formularen i at genindlæse siden.
     if (event) event.preventDefault();
 
-   // Kontrollerer, at brugeren er logget ind som patient via Express-sessionen.
+// Kontrollerer, at brugeren er logget ind som patient via Express-sessionen.
 try {
     const response = await fetch("/api/me");
 
@@ -89,36 +89,36 @@ try {
 
     
 
-    // Henter alle valgte smertetyper fra formularen.
+// Henter alle valgte smertetyper fra formularen.
     const smertetyper = Array.from(
         document.querySelectorAll('input[name="painType"]:checked')
     ).map(felt => felt.value);
 
-    // Kontrollerer, om smerterne stadig er i gang.
+// Kontrollerer, om smerterne stadig er i gang.
     const stadigSmerter = document.getElementById("painOngoing").checked;
 
-    // Henter patientens eventuelle ekstra beskrivelse af smerten.
+// Henter patientens eventuelle ekstra beskrivelse af smerten.
     const andet = document.getElementById("otherPainDescription").value.trim();
 
-    // Samler oplysningerne fra formularen i ét objekt.
+// Samler oplysningerne fra formularen i ét objekt.
     const registrering = {
 
-        // Patientens egen beskrivelse af smerterne.
+// Patientens egen beskrivelse af smerterne.
         beskrivelse: document.getElementById("painDescription").value.trim(),
 
-        // Den valgte smerteintensitet fra 0 til 10.
+// Den valgte smerteintensitet fra 0 til 10.
         intensitet: document.getElementById("painIntensity").value,
 
-        // De smertetyper, patienten har valgt.
+// De smertetyper, patienten har valgt.
         smertetyper: smertetyper,
 
-        // Patientens ekstra beskrivelse ved valget "Andet".
+// Patientens ekstra beskrivelse ved valget "Andet".
         anden_smertetype_beskrivelse: andet,
 
-        // Patientens beskrivelse af, hvor smerten sidder.
+// Patientens beskrivelse af, hvor smerten sidder.
         placering: document.getElementById("painLocation").value.trim(),
 
-        // Dato og tidspunkt for smertens begyndelse.
+// Dato og tidspunkt for smertens begyndelse.
         startDato: document.getElementById("painStartDate").value,
         startTid: document.getElementById("painStartTime").value,
 
@@ -127,16 +127,16 @@ try {
         slutDato: stadigSmerter ? "" : document.getElementById("painEndDate").value,
         slutTid: stadigSmerter ? "" : document.getElementById("painEndTime").value,
 
-        // Gemmer, om smerterne stadig er i gang.
+// Gemmer, om smerterne stadig er i gang.
         stadigSmerter: stadigSmerter,
 
-        // Gemmer tidspunktet, hvor registreringen blev oprettet.
+// Gemmer tidspunktet, hvor registreringen blev oprettet.
         oprettet: new Date().toISOString()
     };
       
     try {
 
-        // Sender smerteregistreringen til backend.
+// Sender smerteregistreringen til backend.
         const response = await fetch("/api/symptomregistreringer", {
             method: "POST",
             headers: {
@@ -176,7 +176,7 @@ try {
         return;
     }
 
-    // Lukker dialogboksen efter gemning.
+// Lukker dialogboksen efter gemning.
     const overlay = document.getElementById("gemDialogOverlay");
     if (overlay) overlay.hidden = true;
 const gemtDialog = document.getElementById("gemtDialog");
@@ -203,29 +203,29 @@ document.getElementById("gemtDialogOK").focus();
 // når HTML-dokumentet er indlæst.
 document.addEventListener("DOMContentLoaded", function () {
      tjekPatientLogin();
-    // Finder patientens smerteformular.
+// Finder patientens smerteformular.
     const smerteForm = document.getElementById("smerteForm");
 
-    // Tilknytter funktionen, der kontrollerer og gemmer registreringen.
+// Tilknytter funktionen, der kontrollerer og gemmer registreringen.
     if (smerteForm) {
         smerteForm.addEventListener("submit", gemSmerteLog);
     }
 
-    // Finder afkrydsningsfeltet for "Andet".
+// Finder afkrydsningsfeltet for "Andet".
     const andetValgt = document.getElementById("otherPainType");
 
-    // Tilknytter funktionen, der viser eller skjuler tekstfeltet.
-    // Funktionen køres også ved indlæsning for at sikre korrekt visning.
+// Tilknytter funktionen, der viser eller skjuler tekstfeltet.
+// Funktionen køres også ved indlæsning for at sikre korrekt visning.
     if (andetValgt) {
         andetValgt.addEventListener("change", visAndetFelt);
         visAndetFelt();
     }
 
-    // Finder afkrydsningsfeltet for igangværende smerter.
+// Finder afkrydsningsfeltet for igangværende smerter.
     const igangvaerende = document.getElementById("painOngoing");
 
-    // Tilknytter funktionen, der viser eller skjuler slutfelterne.
-    // Funktionen køres også ved indlæsning.
+// Tilknytter funktionen, der viser eller skjuler slutfelterne.
+// Funktionen køres også ved indlæsning.
     if (igangvaerende) {
         igangvaerende.addEventListener("change", visSluttid);
         visSluttid();
@@ -240,44 +240,44 @@ document.addEventListener("DOMContentLoaded", function () {
 // Tilknytter hændelser til dialogboksens knapper.
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Finder dialogboksen og dens knapper.
+// Finder dialogboksen og dens knapper.
     const overlay = document.getElementById("gemDialogOverlay");
     const annullerKnap = document.getElementById("annullerGem");
     const gemKnap = document.getElementById("bekraeftGem");
 
-    // Stopper, hvis dialogboksen ikke findes på den aktuelle side.
+// Stopper, hvis dialogboksen ikke findes på den aktuelle side.
     if (!overlay || !annullerKnap || !gemKnap) {
         return;
     }
 
-    // Lukker dialogboksen uden at gemme registreringen.
+// Lukker dialogboksen uden at gemme registreringen.
     annullerKnap.addEventListener("click", function () {
         overlay.hidden = true;
     });
 
-    // Logger ud eller gemmer registreringen afhængigt af dialogen.
+// Logger ud eller gemmer registreringen afhængigt af dialogen.
     gemKnap.addEventListener("click", function () {
 
         if (gemKnap.dataset.logUd === "true") {
 
-            // Logger patienten ud uden at gemme en tom registrering.
+// Logger patienten ud uden at gemme en tom registrering.
             logUd();
 
         } else {
 
-            // Gemmer registreringen, selvom nogle oplysninger mangler.
+// Gemmer registreringen, selvom nogle oplysninger mangler.
             gemSmerteLog(null, true);
         }
     });
 
-    // Lukker dialogboksen, hvis der klikkes uden for selve boksen.
+// Lukker dialogboksen, hvis der klikkes uden for selve boksen.
     overlay.addEventListener("click", function (event) {
         if (event.target === overlay) {
             overlay.hidden = true;
         }
     });
 
-    // Gør det muligt at lukke dialogboksen med Escape.
+// Gør det muligt at lukke dialogboksen med Escape.
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !overlay.hidden) {
             overlay.hidden = true;

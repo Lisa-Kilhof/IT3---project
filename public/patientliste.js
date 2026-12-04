@@ -2,10 +2,12 @@
 
 // Kontrollerer login og henter patienterne fra serveren.
 async function hentOgVisPatienter() {
+
+// Finder området på siden, hvor patientlisten skal vises
     const liste = document.getElementById("patientliste");
 
     try {
-        // Login og rolle kontrolleres gennem serverens session.
+// Login og rolle kontrolleres gennem serverens session.
         const loginResponse = await fetch("/api/me");
 
         if (loginResponse.status === 401) {
@@ -19,12 +21,13 @@ async function hentOgVisPatienter() {
 
         const loginData = await loginResponse.json();
 
+// Kontrollerer, at den loggede ind bruger har rollen som personale
         if (loginData.bruger?.rolle !== "personale") {
             window.location.href = "login.html?rolle=personale";
             return;
         }
 
-        // Henter patienternes navne og ID'er fra databasen.
+// Henter patienternes navne og ID'er fra databasen.
         const response = await fetch("/api/patients");
 
         if (response.status === 401) {
@@ -36,15 +39,19 @@ async function hentOgVisPatienter() {
             throw new Error("Patienterne kunne ikke hentes.");
         }
 
+// Modtager patientlisten fra serveren som JSON-data
         const patienter = await response.json();
 
+// Rydder listen, inden patienterne vises
         liste.replaceChildren();
 
+// Viser en besked, hvis der ikke findes nogen patienter
         if (patienter.length === 0) {
             liste.textContent = "Der er ingen patienter endnu.";
             return;
         }
 
+// Gennemgår patienterne og opretter et kort for hver patient
         patienter.forEach(patient => {
             const kort = document.createElement("article");
             kort.className = "patientkort";
@@ -59,6 +66,7 @@ async function hentOgVisPatienter() {
             knap.type = "button";
             knap.textContent = "Se registreringer";
 
+// Åbner patientens registreringer, når der trykkes på knappen
             knap.addEventListener("click", () => {
                 visRegistreringer(patient);
             });
