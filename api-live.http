@@ -30,3 +30,5 @@ Content-Type: application/json
 {
   "beskrivelse": "Test uden login"
 }
+### Ugyldigt patient-ID: forventet 400
+GET {{host}}/api/symptomregistreringer?patient_id=abc
