@@ -223,7 +223,8 @@ req.session.bruger = {
     id: bruger.id,
     brugernavn: bruger.brugernavn,
     rolle: bruger.rolle,
-    patient_id: bruger.patient_id
+    patient_id: bruger.patient_id,
+    patient_navn: bruger.patient_navn
 };
 
     res.status(200).json({

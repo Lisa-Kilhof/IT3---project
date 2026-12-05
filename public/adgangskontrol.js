@@ -55,7 +55,7 @@ async function visBrugerNavn() {
         const data = await response.json();
 
         document.getElementById("brugerNavn").textContent =
-            data.bruger.brugernavn;
+            data.bruger.patient_navn || data.bruger.brugernavn;
 
     } catch (error) {
         console.error("Kunne ikke hente bruger:", error);
