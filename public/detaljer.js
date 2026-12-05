@@ -64,9 +64,24 @@ async function visPatientRegistreringer(patientID) {
         }
 
         // Brug patientens navn fra databasen via JOIN.
-document.getElementById("patientNavn").textContent =
-    registreringer[0].patient_navn;
-    
+        document.getElementById("patientNavn").textContent =
+            registreringer[0].patient_navn;
+
+        // Formaterer datoen til dansk datoformat.
+        function formaterDato(dato) {
+            if (!dato) return "Ikke angivet";
+
+            const [år, måned, dag] = dato.substring(0, 10).split("-");
+            return `${dag}-${måned}-${år}`;
+        }
+
+        // Fjerner sekunder fra klokkeslættet.
+        function formaterTid(tid) {
+            if (!tid) return "Ikke angivet";
+
+            return tid.substring(0, 5);
+        }
+
         registreringer.forEach((registrering, index) => {
             const boks = document.createElement("article");
             boks.className = "registration-item";
@@ -116,8 +131,8 @@ document.getElementById("patientNavn").textContent =
                 registrering.smertelokation
             );
 
-            tilføjOplysning("Startdato", registrering.dato);
-            tilføjOplysning("Starttidspunkt", registrering.starttid);
+            tilføjOplysning("Startdato", formaterDato(registrering.dato));
+            tilføjOplysning("Starttidspunkt", formaterTid(registrering.starttid));
 
             if (registrering.igangvaerende) {
                 tilføjOplysning(
@@ -125,8 +140,8 @@ document.getElementById("patientNavn").textContent =
                     "Smerterne er ikke stoppet endnu"
                 );
             } else {
-                tilføjOplysning("Slutdato", registrering.slutdato);
-                tilføjOplysning("Sluttidspunkt", registrering.sluttid);
+                tilføjOplysning("Slutdato", formaterDato(registrering.slutdato));
+                tilføjOplysning("Sluttidspunkt", formaterTid(registrering.sluttid));
             }
 
             område.appendChild(boks);
